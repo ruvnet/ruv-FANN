@@ -2,6 +2,46 @@
 
 A user-friendly command-line interface for the Geometric Langlands computational framework, making advanced mathematical computations accessible to researchers and mathematicians.
 
+## Exact point counting lab
+
+Open [the visual lab](examples/point-lab/index.html) locally. Pick a prime,
+inspect the points of \(y^2=x^3+x+1\), and check a predicted trace against
+the reference. At 5 there are eight affine points and one point at infinity,
+giving a trace of \(5+1-9=-3\).
+
+From this directory, the CLI accepts a prime, signed coefficients A and B,
+and an optional signed reference trace. It writes a JSON result and exits 0
+on success, 1 on a mismatch or 2 on invalid mathematical input.
+
+```sh
+cargo run --bin langlands -- point-count 5 1 1 -3
+```
+
+The same implementation also builds with the Rust standard library alone.
+
+```sh
+rustc --edition=2021 -O src/point_count.rs -o point-count
+./point-count 5 1 1 -2
+```
+
+This exact algorithm uses a table of square roots' multiplicities, with
+linear time and memory in the prime. It accepts odd primes up to 1,000,003
+and rejects singular curves. For larger fields use a dedicated point counter
+such as PARI/GP. The legacy correspondence, training and REPL demonstrations
+use simulated data. Their verification messages are illustrative.
+
+[Reference coefficients](examples/point-lab/reference.csv) come from the
+weight 2 newform associated to [LMFDB curve 496.a1](https://www.lmfdb.org/EllipticCurve/Q/496/a/1).
+The supplied PARI/GP script selects the newform by its published initial
+coefficients, checks the subsequent coefficients against an independently
+computed elliptic curve trace, and emits all 166 good primes from 3 to 997.
+
+```sh
+cd examples/point-lab
+gp -fq newform-reference.gp > regenerated.csv
+diff -u reference.csv regenerated.csv
+```
+
 ## Features
 
 - **Interactive REPL** for mathematical computations
@@ -16,7 +56,7 @@ A user-friendly command-line interface for the Geometric Langlands computational
 
 ```bash
 # Install from source
-git clone https://github.com/ruvnet/ruv-FANN.git
+git clone --branch geometric-langlands-conjecture https://github.com/ruvnet/ruv-FANN.git
 cd ruv-FANN/geometric_langlands_conjecture/geometric-langlands-cli
 cargo install --path .
 ```
