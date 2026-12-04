@@ -1,3 +1,5 @@
+mod point_count;
+
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use colored::Colorize;
@@ -31,6 +33,21 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Count points on y² = x³ + ax + b over an odd prime field and emit JSON.
+    PointCount {
+        /// Odd prime between 3 and 1,000,003 inclusive
+        p: u32,
+        /// Linear coefficient
+        #[arg(allow_negative_numbers = true)]
+        a: i64,
+        /// Constant coefficient
+        #[arg(allow_negative_numbers = true)]
+        b: i64,
+        /// Optional reference trace; exits 1 when the comparison differs
+        #[arg(allow_negative_numbers = true)]
+        expected_trace: Option<i64>,
+    },
+
     /// Run correspondence checks and computations
     Compute {
         /// Type of computation to perform
@@ -57,7 +74,7 @@ enum Commands {
     /// Visualize mathematical objects (sheaves, representations, etc.)
     Visual {
         /// Type of object to visualize
-        #[arg(short, long)]
+        #[arg(short = 't', long)]
         object_type: String,
 
         /// Input data file
@@ -69,7 +86,7 @@ enum Commands {
         output: Option<PathBuf>,
 
         /// Interactive mode
-        #[arg(short, long)]
+        #[arg(short = 'I', long)]
         interactive: bool,
 
         /// Resolution (e.g., "1920x1080")
@@ -119,7 +136,7 @@ enum Commands {
         depth: VerificationDepth,
 
         /// Generate proof certificate
-        #[arg(short, long)]
+        #[arg(short = 'P', long)]
         proof: bool,
     },
 
@@ -219,16 +236,34 @@ async fn main() -> Result<()> {
     // Initialize logging
     init_logging(cli.verbose)?;
 
-    // Load configuration
-    let config = Config::load(cli.config.as_deref())?;
+    // Stateless commands also work in read-only or unconfigured environments.
+    let config = match &cli.command {
+        Some(Commands::PointCount { .. } | Commands::Completions { .. }) => Config::default(),
+        _ => Config::load(cli.config.as_deref())?,
+    };
 
     // Print banner
     if cli.verbose > 0 {
         print_banner();
     }
 
+    if matches!(&cli.command, Some(Commands::Compute { .. } | Commands::Verify { .. } |
+        Commands::Train { .. } | Commands::Visual { .. })) {
+        eprintln!("Simulation: this command uses illustrative data. Use point-count for exact finite-field counts.");
+    }
+
     // Handle commands
     match cli.command {
+        Some(Commands::PointCount { p, a, b, expected_trace }) => {
+            let result = point_count::point_count(p, a, b).unwrap_or_else(|error| {
+                eprintln!("{error}");
+                std::process::exit(2);
+            });
+            println!("{}", result.receipt(expected_trace));
+            if matches!(expected_trace, Some(value) if value != result.trace) {
+                std::process::exit(1);
+            }
+        }
         None => {
             // No command specified, start REPL
             println!("{}", "Starting interactive REPL...".green());

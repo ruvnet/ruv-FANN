@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Counting a curve · Langlands Lab</title>
+<style>
+:root{--ink:#162f34;--muted:#4e6261;--teal:#00655b;--paper:#f9f7ee;--line:#c5d0c8;--mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"DM Sans",system-ui,sans-serif;--serif:"STIX Two Text",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 var(--sans)}header{background:#102e33;color:#fffcf0}header div,main{max-width:1110px;margin:auto;padding:0 clamp(18px,4vw,52px)}header div{height:60px;display:flex;align-items:center;gap:13px;font-size:15px;letter-spacing:.04em}header svg{width:32px;height:32px}main{padding-bottom:40px}.intro{padding:clamp(22px,5vw,58px) 0 23px;border-bottom:1px solid var(--line)}h1,h2,p{margin:0}h1{font:normal clamp(40px,7vw,80px)/1.07 var(--serif);letter-spacing:-.046em}.intro p{max-width:710px;margin:14px 0 0;font-size:clamp(16px,2vw,19px);color:var(--muted)}.workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:clamp(20px,4vw,48px);padding:24px 0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head h2,.side h2{font:normal clamp(23px,3vw,32px)/1.15 var(--serif);letter-spacing:-.035em}label{font-size:14px;font-weight:640}select{font:15px var(--mono);color:var(--ink);background:white;padding:6px 7px;border:1px solid #8a9e98;border-radius:4px}svg#grid{width:100%;max-height:460px;display:block;margin:12px 0 2px;touch-action:manipulation;background:#f0f1e9;border-radius:5px}.legend{display:flex;flex-wrap:wrap;gap:15px;font-size:13px;color:var(--muted)}.key{display:inline-flex;align-items:center;gap:6px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--teal)}.key i.blank{background:transparent;border:1.5px solid #72867f}.inspect{font:14px var(--mono);padding:12px 0 2px;color:var(--ink)}.hint{font-size:12px;color:var(--muted)}.side{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,38px)}.side p{color:var(--muted);font-size:15px}.formula{font:normal clamp(24px,3vw,32px) var(--serif);margin:12px 0 6px}.metrics{margin:18px 0 22px}.metrics div{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}dt{font-size:14px}dd{margin:0;font:18px var(--mono)}.trace{padding:14px 18px;background:#123b3c;color:#f7f7ed;border-radius:5px;margin:10px 0 12px}.trace span{font-size:13px;color:#b2ddd4}.trace output{display:block;font:normal clamp(23px,3vw,35px)/1.4 var(--serif)}.comparison{border-top:1px solid var(--line);padding:20px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}.comparison h2{font:normal 25px var(--serif);margin:0 0 5px}.comparison p,.comparison a{font-size:14px;color:var(--muted)}.receipt{border:1px solid var(--line);padding:13px 18px;border-radius:5px;color:var(--teal);font-size:15px}.receipt strong{display:block}a{color:inherit;text-underline-offset:.17em}:focus-visible{outline:3px solid #b05121;outline-offset:3px}.point{cursor:crosshair}noscript{display:block;padding:18px}@media(max-width:700px){.workspace,.comparison{grid-template-columns:1fr}.side{border-left:0;padding:18px 0 0;border-top:1px solid var(--line)}header div{height:48px}.workspace{gap:16px}.panel-head{align-items:center}.metrics{margin:10px 0 14px}}@media(forced-colors:active){.trace{border:1px solid}.key i{border:2px solid}}
+.guessrow{display:flex;gap:8px;margin:6px 0}.guessrow input{width:6em;padding:7px 9px;font:16px var(--mono);background:white;border:1px solid #8a9e98;border-radius:4px}.guessrow button{font:600 14px var(--sans);padding:8px 14px;background:var(--teal);border:0;color:white;border-radius:4px;cursor:pointer}#prediction-result{font-size:14px}
+</style>
+</head>
+<body>
+<header><div><svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><rect x="1" y="1" width="30" height="30" rx="6" stroke="#84c5ae"/><path d="M5 23c5 0 5-15 10-15s2 16 12 12" stroke="#bfe3d2" stroke-width="2"/></svg>Langlands Lab</div></header>
+<main>
+<section class="intro"><h1>Counting a curve</h1><p>Can counting dots predict a number from a modular form? Choose a prime, count the points on an elliptic curve, and compare the two answers.</p></section>
+<noscript>Enable JavaScript to explore the grid.</noscript>
+<div class="workspace"><section aria-labelledby="grid-title">
+<div class="panel-head"><h2 id="grid-title">The finite grid</h2><label>Prime <i>p</i> <select id="prime"><option>3</option><option selected>5</option><option>7</option><option>11</option><option>13</option><option>17</option><option>19</option><option>23</option></select></label></div>
+<svg id="grid" viewBox="0 0 440 405" role="group" tabindex="0" aria-label="Coordinate grid" aria-describedby="navhint"></svg>
+<div class="legend"><span class="key"><i></i>On the curve</span><span class="key"><i class="blank"></i>Outside the curve</span></div>
+<div class="inspect" id="inspection" aria-live="polite"></div><p class="hint" id="navhint">Select a point or focus the grid and use the arrow keys.</p>
+</section>
+<section class="side" aria-labelledby="count-title"><h2 id="count-title">From points to a number</h2>
+<div class="formula"><i>y</i>² ≡ <i>x</i>³ + <i>x</i> + 1</div>
+<p>Fill a dot when both sides leave the same remainder after division by <i>p</i>. The curve also has one point at infinity, outside the grid.</p>
+<dl class="metrics"><div><dt>Filled dots</dt><dd id="affine"></dd></div><div><dt>Point at infinity</dt><dd>+1</dd></div><div><dt>Total points</dt><dd id="total"></dd></div></dl>
+<div class="trace"><span>Trace at this prime</span><output id="trace"></output></div><p>The trace is the difference between <i>p</i> + 1 and the number of points you counted.</p>
+</section></div>
+<section class="comparison"><div><h2>A second way to check</h2><p>The modular form paired with this curve has a sequence of coefficients. At each prime shown, its coefficient should equal the trace.</p></div><div class="receipt" aria-live="polite"><strong id="verdict"></strong><span id="reference"></span><div id="source"></div></div></section>
+<section class="comparison"><div><h2>Test a prediction</h2><p>Enter the coefficient you expect. Check it against the curve and the published coefficient.</p></div><form id="prediction"><label for="guess">Your coefficient</label><div class="guessrow"><input type="number" step="1" required id="guess"><button>Check prediction</button></div><output id="prediction-result" aria-live="polite"></output></form></section>
+</main>
+<script>
+"use strict";
+// Coefficients a_p from the q-expansion of weight 2 newform 496.2.a.a.
+const referenceSeries = {3:0,5:-3,7:3,11:-2,13:-4,17:0,19:-1,23:-4};
+const referenceURL = "https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/496/2/a/a/";
+const referenceLabel = "LMFDB · newform 496.2.a.a";
+const byId = id => document.getElementById(id);
+const svg = byId("grid");
+const ns = "http://www.w3.org/2000/svg";
+let prime = 5, selectedX = 0, selectedY = 1;
+const left = 48, bottom = 362, size = 317;
+function node(tag,attrs,content) {
+  const e = document.createElementNS(ns,tag);
+  for (const [key,value] of Object.entries(attrs)) e.setAttribute(key,value);
+  if (content !== undefined) e.textContent = content;
+  svg.append(e);
+  return e;
+}
+function residues(x,y){return [y*y % prime,(x*x*x+x+1)%prime];}
+function inspect(x,y) {
+  selectedX=x;selectedY=y;
+  const [lhs,rhs]=residues(x,y);
+  const span=size/(prime-1);
+  const ring=byId("selection");
+  ring.setAttribute("cx",left+x*span);ring.setAttribute("cy",bottom-y*span);
+  byId("inspection").textContent="("+x+", "+y+")   "+lhs+(lhs===rhs?" ≡ ":" ≢ ")+rhs+" (mod "+prime+") · "+(lhs===rhs?"On the curve":"Outside the curve");
+}
+function draw() {
+  svg.replaceChildren();byId("guess").value="";byId("prediction-result").textContent="";
+  const span=size/(prime-1);
+  let count=0;
+  const stride=prime<=7?1:prime<=13?2:4;
+  for(let i=0;i<prime;i++){
+    const xx=left+i*span, yy=bottom-i*span;
+    node("line",{x1:xx,y1:bottom-size,x2:xx,y2:bottom,stroke:"#d7dfd5"});
+    node("line",{x1:left,y1:yy,x2:left+size,y2:yy,stroke:"#d7dfd5"});
+    if(i%stride===0 || i===prime-1){
+      const t={"font-size":11,"font-family":"monospace",fill:"#45605c","text-anchor":"middle"};
+      node("text",{...t,x:xx,y:bottom+18},i);node("text",{...t,x:left-18,y:yy+4},i);
+    }
+  }
+  node("text",{x:left+size+20,y:bottom+4,fill:"#193b39","font-style":"italic"},"x");
+  node("text",{x:left-4,y:bottom-size-18,fill:"#193b39","font-style":"italic"},"y");
+  for(let x=0;x<prime;x++)for(let y=0;y<prime;y++){
+    const [lhs,rhs]=residues(x,y),on=lhs===rhs;
+    if(on)count++;
+    node("circle",{cx:left+x*span,cy:bottom-y*span,r:on?Math.min(8,span*.30):Math.min(3.5,span*.14),fill:on?"#00655b":"#f0f1e9",stroke:on?"#005c55":"#869b91","stroke-width":on?1.4:1});
+  }
+  node("circle",{id:"selection",r:Math.min(13,span*.46),fill:"none",stroke:"#ad4d1a","stroke-width":2});
+  node("rect",{x:left-span*.45,y:bottom-size-span*.45,width:size+span*.9,height:size+span*.9,fill:"transparent",class:"point"});
+  const total=count+1, trace=prime+1-total;
+  byId("affine").textContent=count;byId("total").textContent=total;
+  byId("trace").textContent=prime+" + 1 − "+total+" = "+trace;
+  const ref=referenceSeries[prime], available=Number.isInteger(ref);
+  byId("verdict").textContent=available?(trace===ref?"The two values agree.":"The two values differ."):"Reference coefficient unavailable.";
+  byId("reference").textContent=available?"Trace "+trace+" · coefficient "+ref+" at p = "+prime:"The grid above still gives the exact point count.";
+  byId("source").replaceChildren();
+  if(available && referenceURL){const a=document.createElement("a");a.href=referenceURL;a.textContent=referenceLabel;a.rel="noopener";byId("source").append(a);}
+  svg.setAttribute("aria-label",prime+" by "+prime+" coordinate grid, "+count+" filled points");
+  inspect(0,1);
+}
+byId("prime").addEventListener("change",e=>{prime=Number(e.target.value);draw();});
+svg.addEventListener("click",e=>{
+  const matrix=svg.getScreenCTM();if(!matrix)return;
+  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+  const span=size/(prime-1),x=Math.round((point.x-left)/span),y=Math.round((bottom-point.y)/span);
+  if(x>=0 && x<prime && y>=0 && y<prime)inspect(x,y);
+});
+svg.addEventListener("keydown",e=>{
+  const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,-1],ArrowUp:[0,1]};
+  if(!Object.hasOwn(moves,e.key))return;e.preventDefault();
+  const [dx,dy]=moves[e.key];inspect(Math.max(0,Math.min(prime-1,selectedX+dx)),Math.max(0,Math.min(prime-1,selectedY+dy)));
+});
+byId("prediction").addEventListener("submit",e=>{
+  e.preventDefault();
+  const value=byId("guess").valueAsNumber;
+  const trace=prime+1-Number(byId("total").textContent);
+  const ref=referenceSeries[prime];
+  const agrees=value===trace && value===ref;
+  byId("prediction-result").textContent=(agrees?"Match. ":"Mismatch. ")+"You entered "+value+"; the trace is "+trace+" and the reference coefficient is "+ref+".";
+});
+draw();
+</script>
+</body>
+</html>
